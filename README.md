@@ -30,6 +30,35 @@ Event backtests usually go wrong in the same few ways:
 - **Stale and missing data.** Events with an old reference price, no quote or a
   horizon past the end of the data are dropped and counted by reason.
 
+## See it run
+
+Two studies on the synthetic crude data from `examples/make_demo_data.py`, run one after the other with a fresh `trials.jsonl`.
+
+![Terminal output of the demo study on mid prices](docs/images/study-surprise.png)
+
+1. **Demo data:** four months of prices and 17 weekly inventory releases.
+2. **Baseline:** each event is compared with 1000 random normal times.
+3. **Five minutes:** the surprise beta comes back as -0.00405 (t -15.7, R² 0.94), close to the -0.004 the data was built with. Trading with the surprise wins only 18% of the time.
+4. **Two hours:** the placebo p-value rises to 0.126, so the move is no longer clearly different from normal times.
+5. **Overfitting check:** after 3 configurations the best Sharpe is -1.05, below the 0.03 that luck alone would give.
+
+![Terminal output of the fade study with tradeable entries](docs/images/study-fade.png)
+
+1. **Tradeable mode:** entries use the first quote after the event and pay the spread.
+2. **Fade side:** selling a bigger build wins 82% of the time, with a Sharpe of 1.16 per event at five minutes.
+3. **Two hours:** still 82% hits, but a lower Sharpe of 0.94.
+4. **Deflated Sharpe:** the log now holds 6 configurations, and the best of 6 lucky tries would score about 1.56, so the chance that the true Sharpe beats that is 12% (100% had this been the only try).
+
+![Scatter of each event's abnormal move against its surprise](docs/images/surprise-beta.png)
+
+This chart was drawn for this README from the `per_event` and `horizons` fields of `--json mid.json`; the tool itself prints tables and writes JSON.
+
+1. **Fitted slope:** the surprise beta from the five-minute horizon.
+2. **Largest draw:** a surprise of -2 was followed by a 60 bp abnormal rise.
+3. **Largest build:** a surprise of +2.85 was followed by a 107 bp abnormal drop.
+
+Reproduce with `python examples/make_demo_data.py demo`, then the two `event-impact study` commands shown above.
+
 ## Try it
 
 ```
